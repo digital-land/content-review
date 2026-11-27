@@ -486,6 +486,14 @@ def main():
     problems = [x for x in links if x["status"] != "ok"]
     specs = collect_specifications(repos["specification"])
     review = load_review(Path(args.data) / "review.csv")
+    govuk = defaultdict(list)
+    gpath = Path(args.data) / "govuk.csv"
+    if gpath.exists():
+        with open(gpath, newline="", encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                govuk[r["specification"]].append(r)
+    for slug, spec in specs.items():
+        spec["govuk"] = govuk.get(slug, [])
     datasets = collect_datasets(repos["specification"], considerations, specs, review)
     known = {d["slug"] for d in datasets}
     unmatched = [r for k, r in review.items() if k not in known]

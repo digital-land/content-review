@@ -24,6 +24,7 @@
 <td>
 <a href="{{ d.live }}">Dataset page</a><br>
 {% for s in d.specifications %}<a href="{{ s.url }}">{{ s.name }} specification</a><br>{% endfor %}
+{% for s in d.specifications %}{% for g in s.govuk %}<a href="{{ g.url }}">{{ g.title }}</a> <span class="muted">(GOV.UK)</span><br>{% endfor %}{% endfor %}
 {% if d.specifications %}<a href="{{ services.live }}">Check and provide</a>{% endif %}
 </td>
 <td class="src"><a href="{{ d.github }}">Dataset</a>{% for s in d.specifications %}<a href="{{ s.github }}">Specification</a>{% endfor %}</td>
