@@ -12,7 +12,7 @@
 <header><div class="in">
 <strong>Planning data content review</strong>
 <nav>
-{% for id, label in [("index","Overview"),("datasets","Datasets"),("fields","Fields and datatypes"),("guidance","Guidance pages"),("services","Check and provide"),("design","Design and sources"),("style","Style checks")] %}
+{% for id, label in [("index","Overview"),("datasets","Datasets"),("fields","Fields"),("datatypes","Datatypes"),("guidance","Guidance pages"),("services","Check and provide"),("design","Design and sources"),("style","Style checks")] %}
 <a href="{{ id }}.html"{% if page == id %} aria-current="page"{% endif %}>{{ label }}</a>
 {% endfor %}
 </nav></div></header>

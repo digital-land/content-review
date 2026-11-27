@@ -395,6 +395,7 @@ def main():
         "index",
         "datasets",
         "fields",
+        "datatypes",
         "guidance",
         "services",
         "design",

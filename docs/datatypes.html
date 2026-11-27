@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Datatypes – Planning data content review</title>
+<link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+<header><div class="in">
+<strong>Planning data content review</strong>
+<nav>
+<a href="index.html">Overview</a>
+<a href="datasets.html">Datasets</a>
+<a href="fields.html">Fields</a>
+<a href="datatypes.html" aria-current="page">Datatypes</a>
+<a href="guidance.html">Guidance pages</a>
+<a href="services.html">Check and provide</a>
+<a href="design.html">Design and sources</a>
+<a href="style.html">Style checks</a>
+</nav></div></header>
+<main>
+<h1>Datatypes</h1>
+<div class="wrap"><table>
+<thead><tr><th>Datatype</th><th>Description</th><th>Managed in</th><th>Style flags</th></tr></thead>
+<tbody><tr><td>Binary large object<br><span class="muted">blob</span></td><td>Binary data in an internal, possibly proprietary format</td><td class="src"><a href="https://github.com/digital-land/specification/blob/main/content/datatype/blob.md">GitHub</a></td><td><span class="ok">None</span></td></tr>
+<tr><td>CURIE<br><span class="muted">curie</span></td><td>A [CURIE](http://en.wikipedia.org/wiki/CURIE) defines a generic abbreviated syntax for expressing Uniform Resource Identifiers (URIs). eg. `local-authority:DAC`.</td><td class="src"><a href="https://github.com/digital-land/specification/blob/main/content/datatype/curie.md">GitHub</a></td><td><span class="ok">None</span></td></tr>
+<tr><td>Datetime<br><span class="muted">datetime</span></td><td>A combination of a date and a time in the format `YYYY-MM-DDThh:mm:ss[.pppp]Z` as described in chapter 5.4 of [ISO 8601](http://en.wikipedia.org/wiki/ISO_8601). The value can be truncated to just the most significant digits, for example &#34;2014-05&#34;. Time values, where present, must be in UTC.</td><td class="src"><a href="https://github.com/digital-land/specification/blob/main/content/datatype/datetime.md">GitHub</a></td><td><ul class="tight flag"><li>filler or vague wording</li><li>straight quotation marks (use curly quotes)</li><li>long description (over 280 characters)</li></ul></td></tr>
+<tr><td>Decimal<br><span class="muted">decimal</span></td><td>A decimal value compatible with XML Schema xs:decimal type.</td><td class="src"><a href="https://github.com/digital-land/specification/blob/main/content/datatype/decimal.md">GitHub</a></td><td><span class="ok">None</span></td></tr>
+<tr><td>Flag<br><span class="muted">flag</span></td><td>A value which is either `yes`, `no`, or blank.</td><td class="src"><a href="https://github.com/digital-land/specification/blob/main/content/datatype/flag.md">GitHub</a></td><td><span class="ok">None</span></td></tr>
+<tr><td>Hash<br><span class="muted">hash</span></td><td>A hash value serialised as a hexadecimal string. The default hash function is [SHA2-256](https://en.wikipedia.org/wiki/SHA-2). An alternative hash function may be supplied using a CURIE prefix, or the experimental [multihash](https://multiformats.io/multihash/) code.</td><td class="src"><a href="https://github.com/digital-land/specification/blob/main/content/datatype/hash.md">GitHub</a></td><td><span class="ok">None</span></td></tr>
+<tr><td>Integer<br><span class="muted">integer</span></td><td>An integer value compatible with XML Schema xs:integer type.</td><td class="src"><a href="https://github.com/digital-land/specification/blob/main/content/datatype/integer.md">GitHub</a></td><td><span class="ok">None</span></td></tr>
+<tr><td>JSON<br><span class="muted">json</span></td><td>A blob of data encoded as a canonicalised JSON string compatible with [RFC 8259](https://tools.ietf.org/html/rfc8259).</td><td class="src"><a href="https://github.com/digital-land/specification/blob/main/content/datatype/json.md">GitHub</a></td><td><span class="ok">None</span></td></tr>
+<tr><td>Latitude<br><span class="muted">latitude</span></td><td>A latitude value which should be 6 or fewer decimal places, using the WGS84 or ETRS89 coordinate system.</td><td class="src"><a href="https://github.com/digital-land/specification/blob/main/content/datatype/latitude.md">GitHub</a></td><td><span class="ok">None</span></td></tr>
+<tr><td>Longitude<br><span class="muted">longitude</span></td><td>A longitude value which should be 6 or fewer decimal places, using the WGS84 or ETRS89 coordinate system.</td><td class="src"><a href="https://github.com/digital-land/specification/blob/main/content/datatype/longitude.md">GitHub</a></td><td><span class="ok">None</span></td></tr>
+<tr><td>Multipolygon<br><span class="muted">multipolygon</span></td><td>A geometry encoded in the [OGC Well-known text (WKT)](https://en.wikipedia.org/wiki/Well-known_text_representation_of_geometry) format as defined by [ISO/IEC 13249-3:2016](https://www.iso.org/standard/60343.html) Coordinate values should be 6 or fewer decimal places, using the WGS84 or ETRS89 coordinate system.</td><td class="src"><a href="https://github.com/digital-land/specification/blob/main/content/datatype/multipolygon.md">GitHub</a></td><td><ul class="tight flag"><li>long description (over 280 characters)</li></ul></td></tr>
+<tr><td>Pattern<br><span class="muted">pattern</span></td><td>A regular expression pattern compatible with the [IEEE POSIX](https://en.wikipedia.org/wiki/POSIX) Basic Regular Syntax (BRE).</td><td class="src"><a href="https://github.com/digital-land/specification/blob/main/content/datatype/pattern.md">GitHub</a></td><td><span class="ok">None</span></td></tr>
+<tr><td>Point<br><span class="muted">point</span></td><td>A geometry encoded in the [OGC Well-known text (WKT)](https://en.wikipedia.org/wiki/Well-known_text_representation_of_geometry) format as defined by [ISO/IEC 13249-3:2016](https://www.iso.org/standard/60343.html) Coordinate values should be 6 or fewer decimal places, using the WGS84 or ETRS89 coordinate system.</td><td class="src"><a href="https://github.com/digital-land/specification/blob/main/content/datatype/point.md">GitHub</a></td><td><ul class="tight flag"><li>long description (over 280 characters)</li></ul></td></tr>
+<tr><td>Reference<br><span class="muted">reference</span></td><td>The reference part of a [CURIE](http://en.wikipedia.org/wiki/CURIE) used to abbreviate Uniform Resource Identifiers (URIs).</td><td class="src"><a href="https://github.com/digital-land/specification/blob/main/content/datatype/reference.md">GitHub</a></td><td><span class="ok">None</span></td></tr>
+<tr><td>String<br><span class="muted">string</span></td><td>A string of [Unicode 6.2.x](http://www.unicode.org/versions/Unicode6.2.0/) characters encoded as [UTF-8](http://en.wikipedia.org/wiki/UTF-8).</td><td class="src"><a href="https://github.com/digital-land/specification/blob/main/content/datatype/string.md">GitHub</a></td><td><span class="ok">None</span></td></tr>
+<tr><td>Text<br><span class="muted">text</span></td><td>A string of text which may contain [Markdown](http://en.wikipedia.org/wiki/Markdown) formatting instructions.</td><td class="src"><a href="https://github.com/digital-land/specification/blob/main/content/datatype/text.md">GitHub</a></td><td><span class="ok">None</span></td></tr>
+<tr><td>URL<br><span class="muted">url</span></td><td>A [URL](http://en.wikipedia.org/wiki/Uniform_resource_locator) reference to another resource on the Web.</td><td class="src"><a href="https://github.com/digital-land/specification/blob/main/content/datatype/url.md">GitHub</a></td><td><span class="ok">None</span></td></tr>
+<tr><td>WKT<br><span class="muted">wkt</span></td><td>A geometry encoded in the [OGC Well-known text (WKT)](https://en.wikipedia.org/wiki/Well-known_text_representation_of_geometry) format as defined by [ISO/IEC 13249-3:2016](https://www.iso.org/standard/60343.html) Coordinate values should be 6 or fewer decimal places, using the WGS84 or ETRS89 coordinate system.</td><td class="src"><a href="https://github.com/digital-land/specification/blob/main/content/datatype/wkt.md">GitHub</a></td><td><ul class="tight flag"><li>long description (over 280 characters)</li></ul></td></tr>
+</tbody></table></div>
+<footer>Built 27 November 2026 at 15:12 UTC from
+<a href="https://github.com/digital-land/specification">specification</a> (dbf0e1b), <a href="https://github.com/digital-land/digital-land.info">digital-land.info</a> (27e4d16), <a href="https://github.com/digital-land/planning-data-design">planning-data-design</a> (a83223a), <a href="https://github.com/digital-land/submit">submit</a> (fe03988).
+Source: <a href="https://github.com/digital-land/content-review">digital-land/content-review</a>.</footer>
+</main>
+<script src="static/filter.js"></script>
+</body>
+</html>
