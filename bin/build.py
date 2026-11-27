@@ -16,6 +16,7 @@ ORG = "https://github.com/digital-land"
 SITE = "https://www.planning.data.gov.uk"
 DESIGN = "https://design.planning.data.gov.uk"
 PROVIDE = "https://provide.planning.data.gov.uk/"
+VIEWER = "https://digital-land.github.io/planning-application-specification-viewer"
 
 
 # ---------------------------------------------------------------- loading
@@ -274,6 +275,73 @@ def collect_pages(repo):
     return pages
 
 
+def collect_application_spec(repo, main_fields):
+    """Elements of the planning application data specification."""
+    kinds = {
+        "application": ("application", "application-type"),
+        "module": ("module", "module"),
+        "component": ("component", "component"),
+        "codelist": ("codelist", "codelist"),
+        "dataset": ("dataset", "dataset"),
+        "field": ("field", "field"),
+    }
+    elements = {k: [] for k in kinds}
+    used_by = defaultdict(list)
+    for kind, (_, viewer) in kinds.items():
+        for path in repo.files(f"specification/{kind}/*.md"):
+            meta, body = read_md(path)
+            slug = path.name.split(".")[0]
+            text = (meta.get("description") or "").strip()
+            fields = [
+                f.get("field") if isinstance(f, dict) else f
+                for f in as_list(meta.get("fields"))
+            ]
+            for f in fields:
+                if f:
+                    used_by[f].append((kind, slug))
+            issues = style_issues(text, "description")
+            if not text:
+                issues.append("no description")
+            if sentence_case_issue(meta.get("name")):
+                issues.append("name not in sentence case")
+            elements[kind].append(
+                {
+                    "slug": slug,
+                    "name": meta.get("name") or slug,
+                    "description": text,
+                    "datatype": meta.get("datatype") or "",
+                    "fields": [f for f in fields if f],
+                    "legislation": [
+                        {"text": u, "url": u}
+                        for u in map(
+                            lambda x: x.get("url") if isinstance(x, dict) else x,
+                            as_list(meta.get("legislation")),
+                        )
+                        if u
+                    ],
+                    "viewer": f"{VIEWER}/{viewer}/{slug}/",
+                    "github": repo.url(path),
+                    "issues": issues,
+                }
+            )
+    main = {f["slug"]: f for f in main_fields}
+    for f in elements["field"]:
+        f["used_by"] = [
+            {"kind": k, "slug": s, "viewer": f"{VIEWER}/{kinds[k][1]}/{s}/"}
+            for k, s in used_by.get(f["slug"], [])
+        ]
+        m = main.get(f["slug"])
+        f["main"] = m
+        if (
+            m
+            and m["description"]
+            and f["description"]
+            and m["description"] != f["description"]
+        ):
+            f["issues"].append("description differs from main specification")
+    return elements
+
+
 def collect_services(repo):
     """Check and provide service views, plus the issue messages it shows."""
     views = []
@@ -331,6 +399,7 @@ def main():
             "digital-land.info",
             "planning-data-design",
             "submit",
+            "planning-application-data-specification",
         )
     }
 
@@ -341,6 +410,9 @@ def main():
     datatypes = collect_simple(repos["specification"], "datatype")
     pages = collect_pages(repos["digital-land.info"])
     services = collect_services(repos["submit"])
+    appspec = collect_application_spec(
+        repos["planning-application-data-specification"], fields
+    )
 
     datasets.sort(key=lambda d: (bool(d["legislation"]), d["name"].lower()))
     cited = [d for d in datasets if d["legislation"]]
@@ -389,6 +461,8 @@ def main():
         "considerations": sorted(considerations.values(), key=lambda c: c["title"]),
         "pages": pages,
         "services": services,
+        "appspec": appspec,
+        "viewer": VIEWER,
     }
     out.mkdir(exist_ok=True)
     for name in (
@@ -398,6 +472,7 @@ def main():
         "datatypes",
         "guidance",
         "services",
+        "applications",
         "design",
         "style",
     ):

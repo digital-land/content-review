@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Planning applications{% endblock %}
+{% block body %}
+<h1>Planning application data specification</h1>
+<p class="lede">Work in progress, managed in <a href="{{ org }}/planning-application-data-specification">planning-application-data-specification</a> and shown in the <a href="{{ viewer }}/">specification viewer</a>. Its fields are expected to merge into the main specifications.</p>
+<div class="cards">
+{% for k, label in [("application","application types"),("module","modules"),("component","components"),("codelist","codelists"),("dataset","datasets"),("field","fields")] %}
+<div class="card"><b>{{ appspec[k] | length }}</b><span>{{ label }}</span></div>
+{% endfor %}
+</div>
+<p>Jump to: <a href="#application">application types</a>, <a href="#module">modules</a>, <a href="#component">components</a>, <a href="#codelist">codelists</a>, <a href="#dataset">datasets</a>, <a href="#field">fields</a>.</p>
+
+{% for k, label in [("application","Application types"),("module","Modules"),("component","Components"),("codelist","Codelists"),("dataset","Datasets")] %}
+<h2 id="{{ k }}">{{ label }}</h2>
+<div class="wrap"><table>
+<thead><tr><th>Name</th><th>Description</th>{% if k == "application" %}<th>Legislation</th>{% endif %}<th>Fields</th><th>Managed in</th><th>Style flags</th></tr></thead>
+<tbody>{% for e in appspec[k] %}
+<tr><td><a href="{{ e.viewer }}">{{ e.name }}</a><br><span class="muted">{{ e.slug }}</span></td><td>{{ e.description or "–" }}</td>
+{% if k == "application" %}<td>{% for l in e.legislation %}<a href="{{ l.url }}">{{ l.text | replace("https://www.legislation.gov.uk/", "") }}</a><br>{% else %}<span class="flag">None</span>{% endfor %}</td>{% endif %}
+<td>{{ e.fields | length }}</td><td class="src"><a href="{{ e.github }}">GitHub</a></td><td>{{ issues(e.issues) }}</td></tr>
+{% endfor %}</tbody></table></div>
+{% endfor %}
+
+<h2 id="field">Fields</h2>
+<p>The main specification column shows whether a field with the same name already exists to merge into.</p>
+<div class="tools"><input type="search" placeholder="Filter fields" aria-label="Filter fields" data-filter="#af"></div>
+<div class="wrap"><table id="af">
+<thead><tr><th>Field</th><th>Datatype</th><th>Description</th><th>Main specification</th><th>Used by</th><th>Managed in</th><th>Style flags</th></tr></thead>
+<tbody>{% for f in appspec.field %}
+<tr><td><a href="{{ f.viewer }}">{{ f.name }}</a><br><span class="muted">{{ f.slug }}</span></td><td>{{ f.datatype }}</td><td>{{ f.description or "–" }}</td>
+<td>{% if f.main %}<a href="{{ f.main.github }}">Exists</a>{% else %}<span class="muted">New</span>{% endif %}</td>
+<td>{% for u in f.used_by[:6] %}<a href="{{ u.viewer }}">{{ u.slug }}</a> <span class="muted">({{ u.kind }})</span><br>{% else %}–{% endfor %}{% if f.used_by | length > 6 %}<span class="muted">and {{ f.used_by | length - 6 }} more</span>{% endif %}</td>
+<td class="src"><a href="{{ f.github }}">GitHub</a></td><td>{{ issues(f.issues) }}</td></tr>
+{% endfor %}</tbody></table></div>
+{% endblock %}

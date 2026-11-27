@@ -4,7 +4,7 @@ VENV   := .venv
 PYTHON := $(VENV)/bin/python
 SRC    := var/src
 ORG    := https://github.com/digital-land
-REPOS  := specification digital-land.info planning-data-design submit
+REPOS  := specification digital-land.info planning-data-design submit planning-application-data-specification
 
 .PHONY: all sources build init format clean server
 
