@@ -10,6 +10,7 @@ from collections import defaultdict
 from pathlib import Path
 
 import yaml
+from markupsafe import Markup, escape
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 ORG = "https://github.com/digital-land"
@@ -74,6 +75,28 @@ def link(item):
     if isinstance(item, dict) and item.get("url"):
         return {"text": item.get("text") or item["url"], "url": item["url"]}
     return None
+
+
+def load_review(path):
+    """Content designer's review table, keyed by dataset slug."""
+    if not Path(path).exists():
+        return {}
+    with open(path, newline="", encoding="utf-8") as f:
+        return {r["dataset"]: r for r in csv.DictReader(f)}
+
+
+MD_LINK = re.compile(r"\[([^\]]*)\]\((https?://[^)\s]+)\)")
+
+
+def inline_md(text):
+    """Render links and line breaks from review text; everything else is escaped."""
+    out, last = [], 0
+    for m in MD_LINK.finditer(text or ""):
+        out.append(str(escape(text[last : m.start()])))
+        out.append(f'<a href="{escape(m.group(2))}">{escape(m.group(1))}</a>')
+        last = m.end()
+    out.append(str(escape((text or "")[last:])))
+    return Markup("".join(out).replace("\n", "<br>"))
 
 
 # ---------------------------------------------------------------- style checks
@@ -163,7 +186,7 @@ def collect_specifications(repo):
     return specs
 
 
-def collect_datasets(repo, considerations, specs):
+def collect_datasets(repo, considerations, specs, review):
     by_consideration_dataset = defaultdict(list)
     for c in considerations.values():
         for d in c["datasets"]:
@@ -181,6 +204,12 @@ def collect_datasets(repo, considerations, specs):
         named = considerations.get(meta.get("consideration") or "")
         if named and named not in cons:
             cons.append(named)
+        if not cons:
+            # fall back to a consideration named like the dataset
+            for guess in (slug, slug + "s", slug.removesuffix("s")):
+                if guess in considerations:
+                    cons.append(considerations[guess])
+                    break
         legislation = []
         for c in cons:
             for item in c["legislation"]:
@@ -208,6 +237,7 @@ def collect_datasets(repo, considerations, specs):
                 "legislation": legislation,
                 "specifications": by_spec_dataset.get(slug, []),
                 "issues": issues,
+                "review": review.get(slug),
             }
         )
     return datasets
@@ -389,6 +419,7 @@ def main():
     ap.add_argument("--src", default="var/src")
     ap.add_argument("--templates", default="templates")
     ap.add_argument("--out", default="docs")
+    ap.add_argument("--data", default="data")
     args = ap.parse_args()
 
     src, out = Path(args.src), Path(args.out)
@@ -405,7 +436,10 @@ def main():
 
     considerations = collect_design(repos["planning-data-design"])
     specs = collect_specifications(repos["specification"])
-    datasets = collect_datasets(repos["specification"], considerations, specs)
+    review = load_review(Path(args.data) / "review.csv")
+    datasets = collect_datasets(repos["specification"], considerations, specs, review)
+    known = {d["slug"] for d in datasets}
+    unmatched = [r for k, r in review.items() if k not in known]
     fields = collect_simple(repos["specification"], "field")
     datatypes = collect_simple(repos["specification"], "datatype")
     pages = collect_pages(repos["digital-land.info"])
@@ -446,6 +480,7 @@ def main():
         trim_blocks=True,
         lstrip_blocks=True,
     )
+    env.filters["inline_md"] = inline_md
     context = {
         "built": datetime.datetime.now(datetime.timezone.utc).strftime(
             "%-d %B %Y at %H:%M UTC"
@@ -460,6 +495,7 @@ def main():
         "specs": sorted(specs.values(), key=lambda s: s["name"]),
         "considerations": sorted(considerations.values(), key=lambda c: c["title"]),
         "pages": pages,
+        "unmatched": unmatched,
         "services": services,
         "appspec": appspec,
         "viewer": VIEWER,

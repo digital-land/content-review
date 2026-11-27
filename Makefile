@@ -29,7 +29,7 @@ sources:
 	done
 
 build: init
-	$(PYTHON) bin/build.py --src $(SRC) --templates templates --out docs
+	$(PYTHON) bin/build.py --src $(SRC) --templates templates --data data --out docs
 
 PORT ?= 8000
 
