@@ -6,7 +6,7 @@ SRC    := var/src
 ORG    := https://github.com/digital-land
 REPOS  := specification digital-land.info planning-data-design submit
 
-.PHONY: all sources build init format clean
+.PHONY: all sources build init format clean server
 
 all: init sources build
 
@@ -30,6 +30,12 @@ sources:
 
 build: init
 	$(PYTHON) bin/build.py --src $(SRC) --templates templates --out docs
+
+PORT ?= 8000
+
+# serve docs/ locally at http://localhost:$(PORT)/
+server: init
+	$(PYTHON) -m http.server $(PORT) --directory docs
 
 format: init
 	$(VENV)/bin/black bin
