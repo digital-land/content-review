@@ -99,6 +99,40 @@ def inline_md(text):
     return Markup("".join(out).replace("\n", "<br>"))
 
 
+QUOTE = re.compile(r"[“\"]([^”\"]{40,}?)[”\"]")
+URL = re.compile(r"https?://[^\s)\]>\"”]+")
+
+
+def find_quotations(body):
+    """Quotations of 40+ characters, each with the nearest preceding link in its paragraph."""
+    found, section = [], ""
+    for para in re.split(r"\n\s*\n", body):
+        heading = re.match(r"\s*#+\s*(.+)", para)
+        if heading:
+            section = heading.group(1).strip()
+        links = [(m.start(), m.group(1), m.group(2)) for m in MD_LINK.finditer(para)]
+        for q in QUOTE.finditer(para):
+            before = [x for x in links if x[0] < q.start()]
+            src = before[-1] if before else (links[0] if links else None)
+            found.append(
+                {
+                    "text": " ".join(q.group(1).split()),
+                    "source_text": src[1] if src else "",
+                    "source_url": src[2] if src else "",
+                    "section": section,
+                }
+            )
+    return found
+
+
+def load_link_status(repo):
+    path = repo.root / "links/status.csv"
+    if not path.exists():
+        return {}
+    with path.open(newline="", encoding="utf-8") as f:
+        return {r["url"]: r for r in csv.DictReader(f)}
+
+
 # ---------------------------------------------------------------- style checks
 
 LATIN = re.compile(r"\b(e\.g\.|i\.e\.|etc\.?|via|et al)\b", re.I)
@@ -139,9 +173,11 @@ def sentence_case_issue(name):
 def collect_design(repo):
     considerations = {}
     for path in repo.files("content/consideration/*.md"):
-        meta, _ = read_md(path)
+        meta, body = read_md(path)
         slug = path.stem
         considerations[slug] = {
+            "quotations": find_quotations(body),
+            "body_links": sorted(set(URL.findall(body))),
             "slug": slug,
             "title": meta.get("title") or slug,
             "description": meta.get("description") or "",
@@ -435,6 +471,19 @@ def main():
     }
 
     considerations = collect_design(repos["planning-data-design"])
+    status = load_link_status(repos["planning-data-design"])
+    used = defaultdict(list)
+    for c in considerations.values():
+        urls = {x["url"] for x in c["legislation"] + c["useful_links"]}
+        urls |= set(c["body_links"])
+        for u in urls:
+            used[u].append(c)
+    links = [
+        {**row, "considerations": used.get(url, [])}
+        for url, row in sorted(status.items())
+        if url != "url"
+    ]
+    problems = [x for x in links if x["status"] != "ok"]
     specs = collect_specifications(repos["specification"])
     review = load_review(Path(args.data) / "review.csv")
     datasets = collect_datasets(repos["specification"], considerations, specs, review)
@@ -463,6 +512,9 @@ def main():
         "specs": len(specs),
         "pages": len(pages),
         "considerations": len(considerations),
+        "quotations": sum(len(c["quotations"]) for c in considerations.values()),
+        "links": len(links),
+        "link_problems": len(problems),
         "considerations_cited": sum(
             1 for c in considerations.values() if c["legislation"]
         ),
@@ -481,6 +533,7 @@ def main():
         lstrip_blocks=True,
     )
     env.filters["inline_md"] = inline_md
+    env.globals["link_status"] = lambda url: status.get(url, {}).get("status", "")
     context = {
         "built": datetime.datetime.now(datetime.timezone.utc).strftime(
             "%-d %B %Y at %H:%M UTC"
@@ -496,6 +549,9 @@ def main():
         "considerations": sorted(considerations.values(), key=lambda c: c["title"]),
         "pages": pages,
         "unmatched": unmatched,
+        "links": links,
+        "problems": problems,
+        "status": status,
         "services": services,
         "appspec": appspec,
         "viewer": VIEWER,
@@ -510,6 +566,7 @@ def main():
         "services",
         "applications",
         "design",
+        "links",
         "style",
     ):
         html = env.get_template(f"{name}.html").render(page=name, **context)

@@ -1,4 +1,6 @@
 {% macro src(label, url) %}<a href="{{ url }}">{{ label }}</a>{% endmacro %}
+{% macro badge(url) %}{% set st = link_status(url) %}{% if st and st != "ok" %} <span class="flag">[{{ st | replace("_", " ") }}]</span>{% endif %}{% endmacro %}
+{% macro quotes(list) %}{% if list %}<details><summary>{{ list | length }} quotation{{ "s" if list | length > 1 }}</summary>{% for q in list %}<blockquote>“{{ q.text }}”{% if q.source_url %}<br><span class="muted">Source: <a href="{{ q.source_url }}">{{ q.source_text }}</a>{{ badge(q.source_url) }}</span>{% else %}<br><span class="flag">No source link</span>{% endif %}</blockquote>{% endfor %}</details>{% endif %}{% endmacro %}
 {% macro issues(list) %}{% if list %}<ul class="tight flag">{% for i in list %}<li>{{ i }}</li>{% endfor %}</ul>{% else %}<span class="ok">None</span>{% endif %}{% endmacro %}
 <!doctype html>
 <html lang="en">
@@ -12,7 +14,7 @@
 <header><div class="in">
 <strong>Planning data content review</strong>
 <nav>
-{% for id, label in [("index","Overview"),("datasets","Datasets"),("fields","Fields"),("datatypes","Datatypes"),("guidance","Guidance pages"),("services","Check and provide"),("applications","Planning applications"),("design","Design and sources"),("style","Style checks")] %}
+{% for id, label in [("index","Overview"),("datasets","Datasets"),("fields","Fields"),("datatypes","Datatypes"),("guidance","Guidance pages"),("services","Check and provide"),("applications","Planning applications"),("design","Design and sources"),("links","Link status"),("style","Style checks")] %}
 <a href="{{ id }}.html"{% if page == id %} aria-current="page"{% endif %}>{{ label }}</a>
 {% endfor %}
 </nav></div></header>

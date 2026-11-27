@@ -17,8 +17,9 @@
 {% if d.review %}
 <p><b>Suggested change</b><br>{{ d.review.suggested_description | inline_md }}</p>
 {% if d.review.reference or d.review.added %}<p><i>Notes: {{ d.review.reference | inline_md }}{% if d.review.added %}<br>Review: {{ d.review.added | inline_md }}{% endif %}</i></p>{% endif %}
-{% endif %}</td>
-<td>{% for l in d.legislation %}<a href="{{ l.url }}">{{ l.text }}</a><br>{% else %}<span class="flag">None found</span>{% endfor %}</td>
+{% endif %}
+{% for c in d.considerations %}{{ quotes(c.quotations) }}{% endfor %}</td>
+<td>{% for l in d.legislation %}<a href="{{ l.url }}">{{ l.text }}</a>{{ badge(l.url) }}<br>{% else %}<span class="flag">None found</span>{% endfor %}</td>
 <td>{% for c in d.considerations %}<a href="{{ c.url }}">{{ c.title }}</a> <span class="muted">(design)</span><br><a href="{{ c.github }}">{{ c.slug }}.md</a> <span class="muted">(GitHub)</span><br>{% else %}<span class="flag">No design page found</span>{% endfor %}</td>
 <td>
 <a href="{{ d.live }}">Dataset page</a><br>

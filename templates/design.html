@@ -5,11 +5,12 @@
 <p class="lede">Planning considerations from <a href="{{ org }}/planning-data-design">planning-data-design</a>, with the legislation and other sources they cite.</p>
 <div class="tools"><input type="search" placeholder="Filter considerations" aria-label="Filter considerations" data-filter="#c"></div>
 <div class="wrap"><table id="c">
-<thead><tr><th>Consideration</th><th>Stage</th><th>Legislation</th><th>Other sources</th><th>Datasets</th><th>Managed in</th></tr></thead>
+<thead><tr><th>Consideration</th><th>Stage</th><th>Legislation</th><th>Other sources</th><th>Quotations</th><th>Datasets</th><th>Managed in</th></tr></thead>
 <tbody>{% for c in considerations %}
 <tr><td><a href="{{ c.url }}">{{ c.title }}</a><br><span class="muted">{{ c.description }}</span></td><td>{{ c.stage }}</td>
-<td>{% for l in c.legislation %}<a href="{{ l.url }}">{{ l.text }}</a><br>{% else %}<span class="flag">None</span>{% endfor %}</td>
-<td>{% for l in c.useful_links %}<a href="{{ l.url }}">{{ l.text }}</a><br>{% else %}–{% endfor %}</td>
+<td>{% for l in c.legislation %}<a href="{{ l.url }}">{{ l.text }}</a>{{ badge(l.url) }}<br>{% else %}<span class="flag">None</span>{% endfor %}</td>
+<td>{% for l in c.useful_links %}<a href="{{ l.url }}">{{ l.text }}</a>{{ badge(l.url) }}<br>{% else %}–{% endfor %}</td>
+<td>{{ quotes(c.quotations) or "–" }}</td>
 <td>{% for d in c.datasets %}<a href="{{ site }}/dataset/{{ d }}">{{ d }}</a><br>{% else %}–{% endfor %}</td>
 <td class="src"><a href="{{ c.github }}">GitHub</a></td></tr>
 {% endfor %}</tbody></table></div>

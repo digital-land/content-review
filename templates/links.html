@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Link status{% endblock %}
+{% block body %}
+<h1>Link status</h1>
+<p class="lede">Outbound links in the design project, checked by <a href="{{ org }}/planning-data-design/tree/main/links">its link checker</a>. {{ problems | length }} of {{ links | length }} are not OK.</p>
+<h2>Links to fix</h2>
+<div class="wrap"><table>
+<thead><tr><th>Link</th><th>Status</th><th>Last checked</th><th>Last OK</th><th>Detail</th><th>Used in</th></tr></thead>
+<tbody>{% for l in problems %}
+<tr><td><a href="{{ l.url }}">{{ l.url }}</a></td><td class="flag">{{ l.status | replace("_", " ") }}</td><td>{{ l.last_checked }}</td><td>{{ l.last_ok or "–" }}</td><td>{{ l.detail or "–" }}</td>
+<td class="src">{% for c in l.considerations %}<a href="{{ c.github }}">{{ c.slug }}</a>{% else %}–{% endfor %}</td></tr>
+{% endfor %}</tbody></table></div>
+<p class="muted">Status “not public” means the page needs a sign-in, which the design project treats as a problem to fix.</p>
+{% endblock %}
