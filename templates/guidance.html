@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Guidance pages{% endblock %}
+{% block body %}
+<h1>Guidance and site pages</h1>
+<p class="lede">Hand-written pages managed in <a href="{{ org }}/digital-land.info">digital-land.info</a>.</p>
+<div class="wrap"><table>
+<thead><tr><th>Page</th><th>Words</th><th>GOV.UK links</th><th>Managed in</th><th>Style flags</th></tr></thead>
+<tbody>{% for p in pages %}
+<tr><td><a href="{{ p.live }}">{{ p.title }}</a><br><span class="muted">{{ p.path }}</span></td><td>{{ p.words }}</td>
+<td>{% for l in p.links %}<a href="{{ l }}">{{ l | replace("https://www.gov.uk", "gov.uk") }}</a><br>{% else %}–{% endfor %}</td>
+<td class="src"><a href="{{ p.github }}">GitHub</a></td><td>{{ issues(p.issues) }}</td></tr>
+{% endfor %}</tbody></table></div>
+<h2>Specifications and GOV.UK guidance</h2>
+<p>Each specification is published on planning.data.gov.uk and as GOV.UK guidance, built from <a href="{{ specs[0].govuk_template }}">one template</a>.</p>
+<div class="wrap"><table>
+<thead><tr><th>Specification</th><th>Datasets</th><th>Fields with guidance</th><th>Managed in</th></tr></thead>
+<tbody>{% for s in specs %}
+<tr><td><a href="{{ s.url }}">{{ s.name }}</a></td><td>{{ s.datasets | length }}</td><td>{{ s.field_guidance }}</td><td class="src"><a href="{{ s.github }}">GitHub</a></td></tr>
+{% endfor %}</tbody></table></div>
+{% endblock %}

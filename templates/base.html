@@ -1,0 +1,27 @@
+{% macro src(label, url) %}<a href="{{ url }}">{{ label }}</a>{% endmacro %}
+{% macro issues(list) %}{% if list %}<ul class="tight flag">{% for i in list %}<li>{{ i }}</li>{% endfor %}</ul>{% else %}<span class="ok">None</span>{% endif %}{% endmacro %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{% endblock %} – Planning data content review</title>
+<link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+<header><div class="in">
+<strong>Planning data content review</strong>
+<nav>
+{% for id, label in [("index","Overview"),("datasets","Datasets"),("fields","Fields and datatypes"),("guidance","Guidance pages"),("services","Check and provide"),("design","Design and sources"),("style","Style checks")] %}
+<a href="{{ id }}.html"{% if page == id %} aria-current="page"{% endif %}>{{ label }}</a>
+{% endfor %}
+</nav></div></header>
+<main>
+{% block body %}{% endblock %}
+<footer>Built {{ built }} from
+{% for r in repos %}<a href="{{ org }}/{{ r.name }}">{{ r.name }}</a> ({{ r.commit }}){{ ", " if not loop.last }}{% endfor %}.
+Source: <a href="{{ org }}/content-review">digital-land/content-review</a>.</footer>
+</main>
+<script src="static/filter.js"></script>
+</body>
+</html>

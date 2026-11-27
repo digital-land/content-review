@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Datasets{% endblock %}
+{% block body %}
+<h1>Datasets</h1>
+<p class="lede">Each dataset’s description, the legislation or policy it cites, and where it appears.</p>
+<div class="tools">
+<input type="search" id="q" placeholder="Filter datasets" aria-label="Filter datasets" data-filter="#t" data-only="#flagged">
+<label><input type="checkbox" id="flagged"> Only datasets with style flags</label>
+</div>
+<div class="wrap"><table id="t">
+<thead><tr><th>Dataset</th><th>Description</th><th>Citation</th><th>Shown at</th><th>Managed in</th><th>Style flags</th></tr></thead>
+<tbody>
+{% for d in datasets %}
+<tr{% if d.issues %} data-flag{% endif %}>
+<td><a href="{{ d.live }}">{{ d.name }}</a><br><span class="muted">{{ d.slug }} · {{ d.phase }}</span></td>
+<td>{{ d.description or "–" }}</td>
+<td>{% for l in d.legislation %}<a href="{{ l.url }}">{{ l.text }}</a><br>{% else %}<span class="flag">None found</span>{% endfor %}</td>
+<td>
+<a href="{{ d.live }}">Dataset page</a><br>
+{% for s in d.specifications %}<a href="{{ s.url }}">{{ s.name }} specification</a><br>{% endfor %}
+{% if d.specifications %}<a href="{{ services.live }}">Check and provide</a>{% endif %}
+</td>
+<td class="src"><a href="{{ d.github }}">Dataset</a>{% for c in d.considerations %}<a href="{{ c.github }}">Consideration</a><a href="{{ c.url }}">Design</a>{% endfor %}{% for s in d.specifications %}<a href="{{ s.github }}">Specification</a>{% endfor %}</td>
+<td>{% for i in d.issues %}{{ i }}{{ "; " if not loop.last }}{% endfor %}</td>
+</tr>
+{% endfor %}
+</tbody></table></div>
+{% endblock %}

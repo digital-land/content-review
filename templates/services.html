@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Check and provide{% endblock %}
+{% block body %}
+<h1>Check and provide</h1>
+<p class="lede">Pages and messages in the <a href="{{ services.live }}">Check and provide service</a>, managed in <a href="{{ org }}/submit">submit</a>.</p>
+<h2>Pages</h2>
+<div class="wrap"><table>
+<thead><tr><th>Heading</th><th>Area</th><th>Managed in</th></tr></thead>
+<tbody>{% for v in services.views %}
+<tr><td>{{ v.title }}</td><td>{{ v.area }}</td><td class="src"><a href="{{ v.github }}">{{ v.path }}</a></td></tr>
+{% endfor %}</tbody></table></div>
+<h2>Issue messages</h2>
+<div class="wrap"><table>
+<thead><tr><th>Issue type</th><th>Dataset</th><th>Singular</th><th>Plural</th><th>Style flags</th></tr></thead>
+<tbody>{% for m in services.messages %}
+<tr><td><a href="{{ m.github }}">{{ m.issue_type or "–" }}</a></td><td>{{ m.dataset or "–" }}</td><td>{{ m.singular_message }}</td><td>{{ m.plural_message }}</td><td>{{ issues(m.issues) }}</td></tr>
+{% endfor %}</tbody></table></div>
+{% endblock %}

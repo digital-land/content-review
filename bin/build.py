@@ -1,0 +1,409 @@
+#!/usr/bin/env python3
+"""Build the content review pages from the source repositories."""
+
+import argparse
+import csv
+import datetime
+import re
+import subprocess
+from collections import defaultdict
+from pathlib import Path
+
+import yaml
+from jinja2 import Environment, FileSystemLoader, select_autoescape
+
+ORG = "https://github.com/digital-land"
+SITE = "https://www.planning.data.gov.uk"
+DESIGN = "https://design.planning.data.gov.uk"
+PROVIDE = "https://provide.planning.data.gov.uk/"
+
+
+# ---------------------------------------------------------------- loading
+
+
+def read_md(path):
+    """Return (frontmatter dict, body) for a markdown file."""
+    text = path.read_text(encoding="utf-8")
+    meta, body = {}, text
+    if text.startswith("---"):
+        parts = text.split("---", 2)
+        if len(parts) == 3:
+            try:
+                meta = yaml.safe_load(parts[1]) or {}
+            except yaml.YAMLError:
+                meta = {}
+            body = parts[2]
+    return meta, body.strip()
+
+
+class Repo:
+    def __init__(self, root, name):
+        self.root = root / name
+        self.name = name
+        self.branch = self.git("rev-parse", "--abbrev-ref", "HEAD") or "main"
+        self.commit = self.git("rev-parse", "--short", "HEAD")
+
+    def git(self, *args):
+        try:
+            return subprocess.run(
+                ["git", "-C", str(self.root), *args],
+                capture_output=True,
+                text=True,
+                check=True,
+            ).stdout.strip()
+        except (subprocess.CalledProcessError, FileNotFoundError):
+            return ""
+
+    def url(self, path):
+        rel = Path(path).relative_to(self.root)
+        return f"{ORG}/{self.name}/blob/{self.branch}/{rel}"
+
+    def files(self, pattern):
+        return sorted(self.root.glob(pattern))
+
+
+def as_list(value):
+    if not value:
+        return []
+    return value if isinstance(value, list) else [value]
+
+
+def link(item):
+    """Normalise a {text, url} mapping (or bare string) from the design repo."""
+    if isinstance(item, dict) and item.get("url"):
+        return {"text": item.get("text") or item["url"], "url": item["url"]}
+    return None
+
+
+# ---------------------------------------------------------------- style checks
+
+LATIN = re.compile(r"\b(e\.g\.|i\.e\.|etc\.?|via|et al)\b", re.I)
+VAGUE = re.compile(r"\b(click here|please|simply|just|obviously|very)\b", re.I)
+
+
+def style_issues(text, kind):
+    """Return a list of short GOV.UK style flags for a piece of text."""
+    issues = []
+    if not text:
+        return issues
+    t = text.strip()
+    if LATIN.search(t):
+        issues.append("Latin abbreviation (use 'for example', 'that is', 'and so on')")
+    if VAGUE.search(t):
+        issues.append("filler or vague wording")
+    if "&" in t:
+        issues.append("ampersand (use 'and')")
+    if re.search(r"\s{2,}", t):
+        issues.append("double spaces")
+    if re.search(r"[“”‘’]", t) is None and re.search(r"[\"']", t) and kind != "code":
+        issues.append("straight quotation marks (use curly quotes)")
+    if len(t) > 280 and kind == "description":
+        issues.append("long description (over 280 characters)")
+    return issues
+
+
+def sentence_case_issue(name):
+    """Flag names in Title Case: more than one capitalised word after the first."""
+    words = (name or "").split()
+    caps = [w for w in words[1:] if w[:1].isupper() and not w.isupper()]
+    return len(caps) >= 2
+
+
+# ---------------------------------------------------------------- collectors
+
+
+def collect_design(repo):
+    considerations = {}
+    for path in repo.files("content/consideration/*.md"):
+        meta, _ = read_md(path)
+        slug = path.stem
+        considerations[slug] = {
+            "slug": slug,
+            "title": meta.get("title") or slug,
+            "description": meta.get("description") or "",
+            "stage": meta.get("stage") or "",
+            "datasets": as_list(meta.get("datasets")),
+            "legislation": [
+                x for x in map(link, as_list(meta.get("legislation"))) if x
+            ],
+            "useful_links": [
+                x for x in map(link, as_list(meta.get("useful_links"))) if x
+            ],
+            "synonyms": as_list(meta.get("synonyms")),
+            "url": f"{DESIGN}/planning-consideration/{slug}",
+            "github": repo.url(path),
+        }
+    return considerations
+
+
+def collect_specifications(repo):
+    specs = {}
+    for path in repo.files("content/specification/*.md"):
+        meta, _ = read_md(path)
+        slug = path.stem
+        datasets = [d.get("dataset") for d in as_list(meta.get("datasets")) if d]
+        field_guidance = sum(
+            1
+            for d in as_list(meta.get("datasets"))
+            for f in as_list(d.get("fields"))
+            if f.get("guidance")
+        )
+        specs[slug] = {
+            "slug": slug,
+            "name": meta.get("name") or slug,
+            "consideration": meta.get("consideration") or "",
+            "datasets": datasets,
+            "field_guidance": field_guidance,
+            "url": meta.get("documentation-url")
+            or f"{SITE}/guidance/specifications/{slug}",
+            "github": repo.url(path),
+            "govuk_template": repo.url(repo.root / "templates/govuk.md"),
+        }
+    return specs
+
+
+def collect_datasets(repo, considerations, specs):
+    by_consideration_dataset = defaultdict(list)
+    for c in considerations.values():
+        for d in c["datasets"]:
+            by_consideration_dataset[d].append(c)
+    by_spec_dataset = defaultdict(list)
+    for s in specs.values():
+        for d in s["datasets"]:
+            by_spec_dataset[d].append(s)
+
+    datasets = []
+    for path in repo.files("content/dataset/*.md"):
+        meta, _ = read_md(path)
+        slug = path.stem
+        cons = list(by_consideration_dataset.get(slug, []))
+        named = considerations.get(meta.get("consideration") or "")
+        if named and named not in cons:
+            cons.append(named)
+        legislation = []
+        for c in cons:
+            for item in c["legislation"]:
+                if item not in legislation:
+                    legislation.append(item)
+        description = meta.get("description") or ""
+        issues = style_issues(description, "description")
+        if not description:
+            issues.append("no description")
+        if sentence_case_issue(meta.get("name")):
+            issues.append("name not in sentence case")
+        if not legislation:
+            issues.append("no legislation or policy citation")
+        datasets.append(
+            {
+                "slug": slug,
+                "name": meta.get("name") or slug,
+                "description": description,
+                "phase": meta.get("phase") or "",
+                "typology": meta.get("typology") or "",
+                "themes": as_list(meta.get("themes")),
+                "live": f"{SITE}/dataset/{slug}",
+                "github": repo.url(path),
+                "considerations": cons,
+                "legislation": legislation,
+                "specifications": by_spec_dataset.get(slug, []),
+                "issues": issues,
+            }
+        )
+    return datasets
+
+
+def collect_simple(repo, folder, live_base=None):
+    """Fields, datatypes and typologies: name plus description."""
+    rows = []
+    for path in repo.files(f"content/{folder}/*.md"):
+        meta, body = read_md(path)
+        slug = path.stem
+        text = meta.get("description") or body
+        issues = style_issues(text, "description")
+        if not text:
+            issues.append("no description")
+        if sentence_case_issue(meta.get("name")):
+            issues.append("name not in sentence case")
+        guidance = meta.get("guidance") or ""
+        issues += [f"guidance: {i}" for i in style_issues(guidance, "guidance")]
+        rows.append(
+            {
+                "slug": slug,
+                "name": meta.get("name") or slug,
+                "description": text,
+                "guidance": guidance,
+                "datatype": meta.get("datatype") or "",
+                "live": f"{SITE}/{live_base}/{slug}" if live_base else "",
+                "github": repo.url(path),
+                "issues": issues,
+            }
+        )
+    return rows
+
+
+def collect_pages(repo):
+    """Hand-written guidance and site pages in digital-land.info."""
+    root = repo.root / "application/templates/pages"
+    pages = []
+    for path in sorted(root.rglob("*.md")):
+        meta, body = read_md(path)
+        rel = path.relative_to(root).with_suffix("")
+        url_path = "/".join(rel.parts)
+        if rel.name == "index":
+            url_path = "/".join(rel.parts[:-1])
+        heading = re.search(r"^#\s+(.+)$", body, re.M)
+        title = meta.get("title") or (heading.group(1) if heading else rel.name)
+        issues = style_issues(body, "body")
+        words = len(body.split())
+        if words and words > 800:
+            issues.append("long page (over 800 words)")
+        pages.append(
+            {
+                "title": title,
+                "path": "/" + url_path,
+                "words": words,
+                "live": f"{SITE}/{url_path}".rstrip("/"),
+                "github": repo.url(path),
+                "issues": issues,
+                "links": sorted(
+                    set(re.findall(r"https?://(?:www\.)?gov\.uk[^\s)\"']*", body))
+                    | set(re.findall(r"https?://www\.gov\.uk[^\s)\"']*", body))
+                ),
+            }
+        )
+    return pages
+
+
+def collect_services(repo):
+    """Check and provide service views, plus the issue messages it shows."""
+    views = []
+    root = repo.root / "src/views"
+    for path in sorted(root.rglob("*.html")):
+        rel = path.relative_to(root)
+        if "components" in rel.parts or "layouts" in rel.parts:
+            continue
+        text = path.read_text(encoding="utf-8", errors="replace")
+        h1 = re.search(r"<h1[^>]*>(.*?)</h1>", text, re.S)
+        title = re.sub(r"<[^>]+>|\{[%{].*?[%}]\}", "", h1.group(1)) if h1 else ""
+        title = " ".join(title.split()) or rel.stem
+        views.append(
+            {
+                "title": title,
+                "area": rel.parts[0] if len(rel.parts) > 1 else "service",
+                "path": str(rel),
+                "github": repo.url(path),
+            }
+        )
+    messages = []
+    for name in ("fieldIssueMessages", "entityIssueMessages", "allRowsIssueMessages"):
+        path = repo.root / f"src/content/{name}.csv"
+        if not path.exists():
+            continue
+        with path.open(newline="", encoding="utf-8") as f:
+            for row in csv.DictReader(f, skipinitialspace=True):
+                row = {k: (v or "").strip() for k, v in row.items() if k}
+                row["github"] = repo.url(path)
+                row["issues"] = style_issues(
+                    row.get("singular_message", "")
+                    + " "
+                    + row.get("plural_message", ""),
+                    "message",
+                )
+                messages.append(row)
+    return {"views": views, "messages": messages, "live": PROVIDE}
+
+
+# ---------------------------------------------------------------- build
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--src", default="var/src")
+    ap.add_argument("--templates", default="templates")
+    ap.add_argument("--out", default="docs")
+    args = ap.parse_args()
+
+    src, out = Path(args.src), Path(args.out)
+    repos = {
+        n: Repo(src, n)
+        for n in (
+            "specification",
+            "digital-land.info",
+            "planning-data-design",
+            "submit",
+        )
+    }
+
+    considerations = collect_design(repos["planning-data-design"])
+    specs = collect_specifications(repos["specification"])
+    datasets = collect_datasets(repos["specification"], considerations, specs)
+    fields = collect_simple(repos["specification"], "field")
+    datatypes = collect_simple(repos["specification"], "datatype")
+    pages = collect_pages(repos["digital-land.info"])
+    services = collect_services(repos["submit"])
+
+    datasets.sort(key=lambda d: (bool(d["legislation"]), d["name"].lower()))
+    cited = [d for d in datasets if d["legislation"]]
+    flagged = lambda rows: [r for r in rows if r["issues"]]  # noqa: E731
+    summary = {
+        "datasets": len(datasets),
+        "cited": len(cited),
+        "described": sum(1 for d in datasets if d["description"]),
+        "in_spec": sum(1 for d in datasets if d["specifications"]),
+        "fields": len(fields),
+        "fields_described": sum(1 for f in fields if f["description"]),
+        "fields_guidance": sum(1 for f in fields if f["guidance"]),
+        "datatypes": len(datatypes),
+        "specs": len(specs),
+        "pages": len(pages),
+        "considerations": len(considerations),
+        "considerations_cited": sum(
+            1 for c in considerations.values() if c["legislation"]
+        ),
+        "views": len(services["views"]),
+        "messages": len(services["messages"]),
+        "flagged": sum(
+            len(flagged(x))
+            for x in (datasets, fields, datatypes, pages, services["messages"])
+        ),
+    }
+
+    env = Environment(
+        loader=FileSystemLoader(args.templates),
+        autoescape=select_autoescape(["html"]),
+        trim_blocks=True,
+        lstrip_blocks=True,
+    )
+    context = {
+        "built": datetime.datetime.now(datetime.timezone.utc).strftime(
+            "%-d %B %Y at %H:%M UTC"
+        ),
+        "repos": list(repos.values()),
+        "org": ORG,
+        "site": SITE,
+        "summary": summary,
+        "datasets": datasets,
+        "fields": fields,
+        "datatypes": datatypes,
+        "specs": sorted(specs.values(), key=lambda s: s["name"]),
+        "considerations": sorted(considerations.values(), key=lambda c: c["title"]),
+        "pages": pages,
+        "services": services,
+    }
+    out.mkdir(exist_ok=True)
+    for name in (
+        "index",
+        "datasets",
+        "fields",
+        "guidance",
+        "services",
+        "design",
+        "style",
+    ):
+        html = env.get_template(f"{name}.html").render(page=name, **context)
+        (out / f"{name}.html").write_text(html, encoding="utf-8")
+    print(f"built {len(datasets)} datasets, {len(fields)} fields into {out}/")
+
+
+if __name__ == "__main__":
+    main()

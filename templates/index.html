@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Overview{% endblock %}
+{% block body %}
+<h1>Content review</h1>
+<p class="lede">An overview of the content on planning.data.gov.uk, in the Check and provide service and on GOV.UK. Each item links to where users see it and to the GitHub file where it is managed. Rebuilt every night.</p>
+<div class="cards">
+<div class="card"><b>{{ summary.datasets }}</b><span>datasets, {{ summary.described }} with a description</span></div>
+<div class="card"><b>{{ summary.cited }}</b><span>datasets with a legislation citation ({{ (100 * summary.cited / summary.datasets) | round | int }}%)</span></div>
+<div class="card"><b>{{ summary.fields }}</b><span>fields, {{ summary.fields_described }} described, {{ summary.fields_guidance }} with guidance</span></div>
+<div class="card"><b>{{ summary.specs }}</b><span>specifications for providers</span></div>
+<div class="card"><b>{{ summary.pages }}</b><span>hand-written guidance and site pages</span></div>
+<div class="card"><b>{{ summary.flagged }}</b><span>style flags to review</span></div>
+</div>
+
+<h2>Where content lives</h2>
+<div class="wrap"><table>
+<thead><tr><th>Content</th><th>Managed in</th><th>Shown to users at</th><th>Review page</th></tr></thead>
+<tbody>
+<tr><td>Dataset, field and datatype descriptions</td><td>{{ src("specification/content", org ~ "/specification/tree/main/content") }}</td><td>{{ src("planning.data.gov.uk/dataset", site ~ "/dataset") }}</td><td><a href="datasets.html">Datasets</a>, <a href="fields.html">fields</a></td></tr>
+<tr><td>Specifications for providers</td><td>{{ src("specification/content/specification", org ~ "/specification/tree/main/content/specification") }}</td><td>{{ src("planning.data.gov.uk/guidance/specifications", site ~ "/guidance/specifications") }}</td><td><a href="datasets.html">Datasets</a></td></tr>
+<tr><td>GOV.UK guidance (built from the model)</td><td>{{ src("specification/templates/govuk.md", org ~ "/specification/blob/main/templates/govuk.md") }}</td><td>{{ src("GOV.UK planning system", "https://www.gov.uk/housing-local-and-community/planning-system") }}</td><td><a href="datasets.html">Datasets</a></td></tr>
+<tr><td>Hand-written guidance and site pages</td><td>{{ src("digital-land.info", org ~ "/digital-land.info/tree/main/application/templates/pages") }}</td><td>{{ src("planning.data.gov.uk/guidance", site ~ "/guidance") }}</td><td><a href="guidance.html">Guidance pages</a></td></tr>
+<tr><td>Check and provide service</td><td>{{ src("submit", org ~ "/submit/tree/main/src") }}</td><td>{{ src("provide.planning.data.gov.uk", services.live) }}</td><td><a href="services.html">Check and provide</a></td></tr>
+<tr><td>Planning considerations, legislation and sources</td><td>{{ src("planning-data-design", org ~ "/planning-data-design/tree/main/content") }}</td><td>{{ src("design.planning.data.gov.uk", "https://design.planning.data.gov.uk") }}</td><td><a href="design.html">Design and sources</a></td></tr>
+</tbody></table></div>
+
+<h2>How citations are found</h2>
+<p>A dataset counts as cited when a planning consideration in the design project lists it and gives a legislation link. {{ summary.considerations_cited }} of {{ summary.considerations }} considerations have one. Datasets without a citation are listed first on the <a href="datasets.html">datasets page</a>.</p>
+{% endblock %}

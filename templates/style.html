@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Style checks{% endblock %}
+{% block body %}
+<h1>Style checks</h1>
+<p class="lede">Automated checks against the GOV.UK style guide. They find candidates for review, not errors.</p>
+{% macro table(title, rows, name) %}
+<h2>{{ title }} ({{ rows | selectattr("issues") | list | length }})</h2>
+<div class="wrap"><table>
+<thead><tr><th>Item</th><th>Flags</th><th>Managed in</th></tr></thead>
+<tbody>{% for r in rows if r.issues %}
+<tr><td>{{ r[name] }}</td><td>{{ issues(r.issues) }}</td><td class="src"><a href="{{ r.github }}">GitHub</a></td></tr>
+{% endfor %}</tbody></table></div>
+{% endmacro %}
+{{ table("Datasets", datasets, "name") }}
+{{ table("Fields", fields, "name") }}
+{{ table("Datatypes", datatypes, "name") }}
+{{ table("Guidance pages", pages, "title") }}
+{% endblock %}

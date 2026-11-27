@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview – Planning data content review</title>
+<link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+<header><div class="in">
+<strong>Planning data content review</strong>
+<nav>
+<a href="index.html" aria-current="page">Overview</a>
+<a href="datasets.html">Datasets</a>
+<a href="fields.html">Fields and datatypes</a>
+<a href="guidance.html">Guidance pages</a>
+<a href="services.html">Check and provide</a>
+<a href="design.html">Design and sources</a>
+<a href="style.html">Style checks</a>
+</nav></div></header>
+<main>
+<h1>Content review</h1>
+<p class="lede">An overview of the content on planning.data.gov.uk, in the Check and provide service and on GOV.UK. Each item links to where users see it and to the GitHub file where it is managed. Rebuilt every night.</p>
+<div class="cards">
+<div class="card"><b>283</b><span>datasets, 119 with a description</span></div>
+<div class="card"><b>80</b><span>datasets with a legislation citation (28%)</span></div>
+<div class="card"><b>540</b><span>fields, 144 described, 13 with guidance</span></div>
+<div class="card"><b>20</b><span>specifications for providers</span></div>
+<div class="card"><b>23</b><span>hand-written guidance and site pages</span></div>
+<div class="card"><b>689</b><span>style flags to review</span></div>
+</div>
+
+<h2>Where content lives</h2>
+<div class="wrap"><table>
+<thead><tr><th>Content</th><th>Managed in</th><th>Shown to users at</th><th>Review page</th></tr></thead>
+<tbody>
+<tr><td>Dataset, field and datatype descriptions</td><td><a href="https://github.com/digital-land/specification/tree/main/content">specification/content</a></td><td><a href="https://www.planning.data.gov.uk/dataset">planning.data.gov.uk/dataset</a></td><td><a href="datasets.html">Datasets</a>, <a href="fields.html">fields</a></td></tr>
+<tr><td>Specifications for providers</td><td><a href="https://github.com/digital-land/specification/tree/main/content/specification">specification/content/specification</a></td><td><a href="https://www.planning.data.gov.uk/guidance/specifications">planning.data.gov.uk/guidance/specifications</a></td><td><a href="datasets.html">Datasets</a></td></tr>
+<tr><td>GOV.UK guidance (built from the model)</td><td><a href="https://github.com/digital-land/specification/blob/main/templates/govuk.md">specification/templates/govuk.md</a></td><td><a href="https://www.gov.uk/housing-local-and-community/planning-system">GOV.UK planning system</a></td><td><a href="datasets.html">Datasets</a></td></tr>
+<tr><td>Hand-written guidance and site pages</td><td><a href="https://github.com/digital-land/digital-land.info/tree/main/application/templates/pages">digital-land.info</a></td><td><a href="https://www.planning.data.gov.uk/guidance">planning.data.gov.uk/guidance</a></td><td><a href="guidance.html">Guidance pages</a></td></tr>
+<tr><td>Check and provide service</td><td><a href="https://github.com/digital-land/submit/tree/main/src">submit</a></td><td><a href="https://provide.planning.data.gov.uk/">provide.planning.data.gov.uk</a></td><td><a href="services.html">Check and provide</a></td></tr>
+<tr><td>Planning considerations, legislation and sources</td><td><a href="https://github.com/digital-land/planning-data-design/tree/main/content">planning-data-design</a></td><td><a href="https://design.planning.data.gov.uk">design.planning.data.gov.uk</a></td><td><a href="design.html">Design and sources</a></td></tr>
+</tbody></table></div>
+
+<h2>How citations are found</h2>
+<p>A dataset counts as cited when a planning consideration in the design project lists it and gives a legislation link. 59 of 398 considerations have one. Datasets without a citation are listed first on the <a href="datasets.html">datasets page</a>.</p>
+<footer>Built 27 November 2026 at 15:03 UTC from
+<a href="https://github.com/digital-land/specification">specification</a> (dbf0e1b), <a href="https://github.com/digital-land/digital-land.info">digital-land.info</a> (27e4d16), <a href="https://github.com/digital-land/planning-data-design">planning-data-design</a> (a83223a), <a href="https://github.com/digital-land/submit">submit</a> (fe03988).
+Source: <a href="https://github.com/digital-land/content-review">digital-land/content-review</a>.</footer>
+</main>
+<script src="static/filter.js"></script>
+</body>
+</html>
